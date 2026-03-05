@@ -1,0 +1,84 @@
+<div class="row mb-4">
+  <div class="col-12">
+    <h1 class="pokedex-title">Pokédex</h1>
+    <p class="text-muted">Search Pokemon by type</p>
+  </div>
+</div>
+
+<%# Filter form - type param narrows down results %>
+<div class="row mb-4">
+  <div class="col-md-6">
+    <div class="card filter-card">
+      <div class="card-body">
+        <%= form_with url: pokemon_index_path, method: :get, local: true, class: "form-inline" do %>
+          <label class="mr-2 font-weight-bold">Filter by Type:</label>
+          <select name="type" class="form-control mr-2 type-select">
+            <% @types.each do |type| %>
+              <option value="<%= type %>" <%= "selected" if type == @selected_type %>>
+                <%= type.capitalize %>
+              </option>
+            <% end %>
+          </select>
+          <button type="submit" class="btn btn-danger">Search</button>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%# Results table %>
+<div class="row">
+  <div class="col-12">
+    <% if @pokemon_list.any? %>
+      <h4 class="mb-3">
+        <span class="badge type-badge type-<%= @selected_type %>"><%= @selected_type.capitalize %></span>
+        Type — <%= @pokemon_list.size %> Pokemon found
+      </h4>
+
+      <div class="table-responsive">
+        <table class="table table-hover pokemon-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Sprite</th>
+              <th>Name</th>
+              <th>Types</th>
+              <th>Height</th>
+              <th>Weight</th>
+              <th>Details</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @pokemon_list.each do |pokemon| %>
+              <tr>
+                <td class="pokemon-id">#<%= pokemon.id.to_s.rjust(3, "0") %></td>
+                <td>
+                  <%# image_tag helper for pokemon sprite %>
+                  <% if pokemon.sprite.present? %>
+                    <%= image_tag pokemon.sprite, alt: pokemon.name, class: "pokemon-sprite" %>
+                  <% else %>
+                    <span class="text-muted">No image</span>
+                  <% end %>
+                </td>
+                <td class="pokemon-name"><%= pokemon.name.capitalize %></td>
+                <td>
+                  <% pokemon.types.each do |type| %>
+                    <span class="badge type-badge type-<%= type %>"><%= type.capitalize %></span>
+                  <% end %>
+                </td>
+                <td><%= pokemon.height * 10 %> cm</td>
+                <td><%= pokemon.weight / 10.0 %> kg</td>
+                <td>
+                  <%# Link to details page for each pokemon %>
+                  <%= link_to "View", pokemon_details_path(name: pokemon.name), class: "btn btn-sm btn-outline-danger" %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <div class="alert alert-info">No Pokemon found. Try a different type.</div>
+    <% end %>
+  </div>
+</div>

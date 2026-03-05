@@ -1,0 +1,73 @@
+<div class="row mb-3">
+  <div class="col-12">
+    <%= link_to "← Back to list", :back, class: "btn btn-outline-secondary btn-sm" %>
+  </div>
+</div>
+
+<div class="row">
+  <%# Left column - image and basic info %>
+  <div class="col-md-4 text-center">
+    <div class="card detail-card mb-4">
+      <div class="card-body">
+        <% if @pokemon.sprite.present? %>
+          <%# image_tag helper for official artwork %>
+          <%= image_tag @pokemon.sprite, alt: @pokemon.name, class: "detail-sprite img-fluid" %>
+        <% end %>
+        <h2 class="mt-3 pokemon-name"><%= @pokemon.name.capitalize %></h2>
+        <p class="text-muted">#<%= @pokemon.id.to_s.rjust(3, "0") %></p>
+        <div class="mb-2">
+          <% @pokemon.types.each do |type| %>
+            <span class="badge type-badge type-<%= type %> badge-lg"><%= type.capitalize %></span>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <%# Right column - stats and details %>
+  <div class="col-md-8">
+    <div class="card detail-card mb-4">
+      <div class="card-header"><strong>Basic Info</strong></div>
+      <div class="card-body">
+        <table class="table table-sm mb-0">
+          <tr>
+            <td class="font-weight-bold">Height</td>
+            <td><%= @pokemon.height * 10 %> cm</td>
+          </tr>
+          <tr>
+            <td class="font-weight-bold">Weight</td>
+            <td><%= @pokemon.weight / 10.0 %> kg</td>
+          </tr>
+          <tr>
+            <td class="font-weight-bold">Base Experience</td>
+            <td><%= @pokemon.base_experience || "N/A" %></td>
+          </tr>
+          <tr>
+            <td class="font-weight-bold">Abilities</td>
+            <td><%= @pokemon.abilities.map(&:capitalize).join(", ") %></td>
+          </tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="card detail-card">
+      <div class="card-header"><strong>Base Stats</strong></div>
+      <div class="card-body">
+        <% @pokemon.stats.each do |stat| %>
+          <div class="mb-2">
+            <div class="d-flex justify-content-between mb-1">
+              <small class="font-weight-bold"><%= stat[:name].gsub("-", " ").capitalize %></small>
+              <small><%= stat[:value] %></small>
+            </div>
+            <%# stat bar - max base stat is roughly 255 %>
+            <div class="progress stat-bar">
+              <div class="progress-bar stat-fill"
+                   style="width: <%= [(stat[:value] / 255.0 * 100).round, 100].min %>%">
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
